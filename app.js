@@ -6,10 +6,11 @@ const works=[
  ['gulefu','古乐赋','传统乐器 · 微信小程序','b1',range('b',1,38),'一件传统乐器听起来是什么样？从翻阅图鉴、试听音色到模拟弹奏，初学者可以跟着节拍练习曲目，也可以在传习课堂里寻找线下活动。'],
  ['zijing','紫晶·智驾','智能座舱 · HMI','a24',range('a',24,35),'围绕昼夜驾驶场景，梳理中控屏与仪表盘的信息层级。导航、音乐播放与车辆状态各有固定的位置，方便驾驶者快速找到当下需要的信息。'],
  ['banshanjian','半山间','民宿品牌 · 视觉识别','a37',range('a',37,44),'“一半山野，一半烟火。”将山峦轮廓与建筑空间提炼成几何标识，以黑色和明黄为主色，延展到民宿导视、办公用品与文创物料。'],
- ['plant','超能植愈','品牌官网 · Web','plant',['a46'],'从鸢尾、玫瑰等植物中提取色彩与形态，用柔和的光影和绿色基调串起品牌故事、植物成分与产品展示。']
+ ['plant','超能植愈','品牌官网 · Web','plant',['a46'],'从鸢尾、玫瑰等植物中提取色彩与形态，用柔和的光影和绿色基调串起品牌故事、植物成分与产品展示。'],
+ ['advertising','广告设计','视觉广告 · 平面设计','ad1',['ad1','ad2'],'围绕视觉传播与广告表现展开的平面设计作品，以版式、图像和视觉节奏组织信息，呈现完整的广告设计方案。']
 ].map(([id,name,type,cover,pages,desc])=>({id,name,type,cover,pages,desc}));
 let current=0,frame=0,origin='gallery';
-const image=k=>`images/${k}.webp`,num=i=>String(i+1).padStart(2,'0');
+const image=k=>`images/${k}${k.startsWith('ad')?'.jpg':'.webp'}`,num=i=>String(i+1).padStart(2,'0');
 function icon(key){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[key].map(([tag,attr])=>`<${tag} ${Object.entries(attr).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`}
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 let loop,observer,first=true,finishIntro;
@@ -27,7 +28,7 @@ function pose(keys,t){
  const dt=c[0]-b[0],u=(t-b[0])/dt,v=1-u;
  return b.map((value,k)=>value*v*v*(1+2*u)+c[k]*u*u*(1+2*v)+dt*u*v*(v*(c[k]-a[k])/(c[0]-a[0])-u*(d[k]-value)/(d[0]-b[0])));
 }
-function shift(d){current=(current+d+5)%5;const w=works[current];document.querySelectorAll('.panel').forEach((el,i)=>{const n=(i-current+7)%5-2;el.dataset.pos=n;el.tabIndex=n? -1:0;el.style.setProperty('--n',n);el.style.setProperty('--abs',Math.abs(n));el.style.zIndex=3-Math.abs(n)});$('.caption a').href='#'+w.id;$('.caption a').innerHTML=`<strong>${w.name} ${icon('ArrowUpRight')}</strong><small>${num(current)} / 05　${w.type}</small>`}
+function shift(d){const total=works.length;current=(current+d+total)%total;const w=works[current];document.querySelectorAll('.panel').forEach((el,i)=>{const n=(i-current+total+2)%total-2;el.dataset.pos=n;el.tabIndex=n? -1:0;el.style.setProperty('--n',n);el.style.setProperty('--abs',Math.abs(n));el.style.zIndex=3-Math.abs(n)});$('.caption a').href='#'+w.id;$('.caption a').innerHTML=`<strong>${w.name} ${icon('ArrowUpRight')}</strong><small>${num(current)} / ${String(works.length).padStart(2,'0')}　${w.type}</small>`}
 function home(route){
  const existing=!!$('.hero'),play=first&&!location.hash&&!reduced.matches;first=false;
  const jump=()=>{const target=document.querySelector('[data-section="'+(['index','gallery','contact'].includes(route)?route:'home')+'"]');if(target)target.scrollIntoView({behavior:existing&&!reduced.matches?'smooth':'instant'})};
@@ -38,7 +39,7 @@ function home(route){
  <div class="flight" aria-hidden="true">${paths.map(floatingCard).join('')}</div>
  <div class="micro"><span>侯涛，视觉传达设计师。<br>关注界面、品牌与数字体验。</span><span>从滑雪出行到传统乐器，<br>探索不同场景下的交互设计。</span><a href="#gallery">向下滚动，浏览作品 ↓</a></div>
  </section></div>
- <section class="gallery" data-section="gallery"><div class="stage"><h2>Selected works<span> (05)</span></h2><div class="rack">${works.map(w=>`<button class="panel" aria-label="${w.name}"><img src="${image(w.cover)}" draggable="false" alt="${w.name}"></button>`).join('')}</div><div class="caption"><button class="round" aria-label="上一个项目">${icon('ArrowLeft')}</button><a aria-live="polite"></a><button class="round" aria-label="下一个项目">${icon('ArrowRight')}</button></div></div></section>
+ <section class="gallery" data-section="gallery"><div class="stage"><h2>Selected works<span> (${String(works.length).padStart(2,'0')})</span></h2><div class="rack">${works.map(w=>`<button class="panel" aria-label="${w.name}"><img src="${image(w.cover)}" draggable="false" alt="${w.name}"></button>`).join('')}</div><div class="caption"><button class="round" aria-label="上一个项目">${icon('ArrowLeft')}</button><a aria-live="polite"></a><button class="round" aria-label="下一个项目">${icon('ArrowRight')}</button></div></div></section>
  <section class="directory" data-section="index"><h2>Index <sup>作品索引</sup></h2>${works.map((w,i)=>`<a class="entry" href="#${w.id}"><small>${num(i)}</small><strong>${w.name}</strong><span>${w.type}</span><img loading="lazy" src="${image(w.cover)}" alt="">${icon('ArrowUpRight')}</a>`).join('')}</section>
  <section class="reach" data-section="contact"><h2>Let’s make<br>something<br>(${roll('together')})</h2><p>欢迎联系我，聊聊你的设计想法。</p><div><a class="pill" href="mailto:dl20060107@qq.com">发送邮件 ${icon('ArrowUpRight')}</a><button class="pill pale">复制邮箱 ${icon('Copy')}</button></div><output aria-live="polite"></output></section>
  <footer><div><h2>从一个想法<br>开始。</h2><a href="mailto:dl20060107@qq.com">dl20060107@qq.com ↗</a></div><div><small>作品</small>${works.map(w=>`<a href="#${w.id}">${w.name}</a>`).join('')}</div><div><small>导航</small><a href="#about">关于我</a><a href="#index">作品索引</a><a href="#home">返回顶部 ↑</a></div><div class="signature"><div class="sig"><i></i><i></i></div>Hou Tao</div><div class="credit">© 2026 侯涛　 /　 Portfolio</div></footer>`;
@@ -134,8 +135,8 @@ function render(){
   main.innerHTML=`<article class="about"><div class="about-top"><div><small>ABOUT ME / 侯涛</small><h1>设计，让体验自然发生。</h1><p>视觉传达设计本科生，湖南常德。关注人与产品的连接，享受把复杂需求梳理成清晰、温暖体验的过程。</p><button>联系我 ${icon('ArrowUpRight')}</button></div><img class="portrait" src="images/portrait.png" alt="侯涛个人照片"></div><section class="resume-section"><small>EDUCATION / 教育背景</small><h2>湖南应用技术学院</h2><p>视觉传达设计 · 本科　2023.09—2027.06<br>主修 UI、网页、品牌、版式与 IP 设计　·　GPA 3.8 / 5.0</p></section><section class="resume-section"><small>SELECTED PROJECTS / 项目经验</small><div class="resume-row"><span>2026.09.10—2026.12.05</span><div><h2>「古乐赋」传统乐器微信小程序</h2><p>面向传统乐器初学者，设计乐器图鉴、音色试听和模拟弹奏界面。将节拍练习与传习课堂串联起来，帮助用户从认识乐器过渡到动手练习。</p></div></div><div class="resume-row"><span>2026.04—05</span><div><h2>「乐滑」滑雪 App</h2><p>独立负责全流程界面设计。规划 5 个功能 Tab 与 20+ 个界面，串联内容社区、雪场服务、滑行记录和滑雪约拍流程。</p></div></div><div class="resume-row"><span>2025.10—12</span><div><h2>「半山间」民宿品牌视觉</h2><p>从品牌定位到视觉识别系统独立完成。设计标志、中英文字体、色彩和 IP 形象，延展办公、导视、文创物料 20 余项，并制作 101 页 VIS 手册。</p></div></div><div class="resume-row"><span>2024.07—09</span><div><h2>返家乡 · 送法入乡</h2><p>担任宣传组长，参与乡村普法宣传，发放 300 余份手册，入户走访 56 户，并负责海报、素材整理与拍摄剪辑。</p></div></div></section><section class="resume-section"><small>TOOLS / 设计工具</small><div class="tags">${['Figma','MasterGo','Illustrator','Photoshop','Codex'].map(x=>`<span>${x}</span>`).join('')}</div></section><section class="resume-section"><small>RECOGNITION / 获奖记录</small><p>2024 学院写生一等奖 · 送法入乡优秀志愿者 · 东方设计学院奖<br>2025 湖南省大学生市场调查与分析大赛校级三等奖</p></section></article>`;
   $('article button').onclick=contactMe;
  }else{
-  current=i;const w=works[i],next=works[(i+1)%5];
-  main.innerHTML=`<div class="wrap"><a href="#${origin}">${icon('ArrowLeft')} 返回${origin==='index'?'总览':'展厅'}</a><div class="intro"><small>${w.type}</small><h1>${w.name}</h1><p>${w.desc}</p></div>${w.id==='gulefu'?`<section class="film-room"><div class="film-head"><div><small>WATCH THE PROJECT</small><h2>项目演示</h2><p>从乐器图鉴到互动练习，看看古乐赋如何让传统乐器变得更容易亲近。</p></div><span>01 — FILM</span></div><video controls playsinline preload="none" poster="${image('b36')}" aria-label="古乐赋项目演示"><source src="videos/gulefu-project.mp4" type="video/mp4"></video><div class="film-head second"><div><small>INTERACTION WALKTHROUGH</small><h2>交互体验演示</h2><p>跟随操作演示，体验页面跳转与核心功能。</p></div><span>02 — PLAY</span></div><video controls playsinline preload="none" poster="${image('b3')}" aria-label="古乐赋交互视频"><source src="videos/gulefu-interaction.mp4" type="video/mp4"></video></section>`:''}<div class="pages">${w.pages.map((k,j)=>`<button title="放大查看"><img loading="${j?'lazy':'eager'}" width="2160" height="${k==='a46'?10537:k==='b18'?2984:k.startsWith('b')?1528:1216}" style="height:auto" src="${image(k)}" alt="${w.name} · ${num(j)}"></button>`).join('')}</div><a class="next" href="#${next.id}">下一项 · ${next.name} ${icon('ArrowRight')}</a></div>`;
+  current=i;const w=works[i],next=works[(i+1)%works.length];
+  main.innerHTML=`<div class="wrap"><a href="#${origin}">${icon('ArrowLeft')} 返回${origin==='index'?'总览':'展厅'}</a><div class="intro"><small>${w.type}</small><h1>${w.name}</h1><p>${w.desc}</p></div>${w.id==='gulefu'?`<section class="film-room"><div class="film-head"><div><small>WATCH THE PROJECT</small><h2>项目演示</h2><p>从乐器图鉴到互动练习，看看古乐赋如何让传统乐器变得更容易亲近。</p></div><span>01 — FILM</span></div><video controls playsinline preload="none" poster="${image('b36')}" aria-label="古乐赋项目演示"><source src="videos/gulefu-project.mp4" type="video/mp4"></video><div class="film-head second"><div><small>INTERACTION WALKTHROUGH</small><h2>交互体验演示</h2><p>跟随操作演示，体验页面跳转与核心功能。</p></div><span>02 — PLAY</span></div><video controls playsinline preload="none" poster="${image('b3')}" aria-label="古乐赋交互视频"><source src="videos/gulefu-interaction.mp4" type="video/mp4"></video></section>`:''}<div class="pages">${w.pages.map((k,j)=>`<button title="放大查看"><img loading="${j?'lazy':'eager'}" width="2160" height="${k==='a46'?10537:k==='b18'?2984:k==='ad1'?9142:k==='ad2'?5615:k.startsWith('b')?1528:1216}" style="height:auto" src="${image(k)}" alt="${w.name} · ${num(j)}"></button>`).join('')}</div><a class="next" href="#${next.id}">下一项 · ${next.name} ${icon('ArrowRight')}</a></div>`;
   document.querySelectorAll('.pages button').forEach((b,j)=>b.onclick=()=>{box.showModal();show(j)});
  }
  const root=main.firstElementChild;root?.classList.add('page-enter');
@@ -179,6 +180,8 @@ document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog')
 window.onkeydown=e=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!d||mailBox.open)return;if(box.open)show(frame+d);else if($('.stage')&&Math.abs($('.stage').getBoundingClientRect().top)<innerHeight*.5)shift(d)};
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash&&$('.hero')){e.preventDefault();home(a.hash.slice(1))}});
 history.scrollRestoration='manual';window.onhashchange=render;render();
+
+
 
 
 
